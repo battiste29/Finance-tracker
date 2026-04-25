@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="💰 Finance Tracker">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+<title>💰 My Finance Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f8fc;
+  --white: #ffffff;
+  --border: #e4e7f0;
+  --text: #1a1d2e;
+  --muted: #8b92ad;
+  --light: #f0f2f8;
+  --red: #d63031;
+  --red-light: #fff5f5;
+  --red-mid: #fecaca;
+  --green: #16a34a;
+  --green-light: #f0fdf4;
+  --green-mid: #bbf7d0;
+  --blue: #1d4ed8;
+  --blue-light: #eff6ff;
+  --blue-mid: #bfdbfe;
+  --orange: #c2410c;
+  --orange-light: #fff7ed;
+  --orange-mid: #fed7aa;
+  --radius: 16px;
+  --shadow: 0 1px 8px rgba(0,0,0,0.06), 0 2px 20px rgba(0,0,0,0.04);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { background:var(--bg); color:var(--text); font-family:'Nunito Sans',sans-serif; min-height:100vh; padding-bottom:120px; }
+.header { background:var(--white); padding:52px 20px 16px; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100; box-shadow:0 1px 8px rgba(0,0,0,0.06); }
+.header-title { font-family:'Nunito',sans-serif; font-size:20px; font-weight:900; color:var(--text); }
+.header-sub { font-size:12px; color:var(--muted); margin-top:2px; font-weight:600; }
+.tabs { display:flex; background:var(--white); border-bottom:2px solid var(--border); overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; position:sticky; top:89px; z-index:99; }
+.tabs::-webkit-scrollbar { display:none; }
+.tab { flex:1; min-width:74px; padding:12px 6px 10px; border:none; background:transparent; font-family:'Nunito',sans-serif; font-size:12px; font-weight:800; color:var(--muted); cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; white-space:nowrap; transition:all 0.2s; }
+.tab.active { color:var(--blue); border-bottom-color:var(--blue); }
+.panel { display:none; padding:16px 14px; animation:fadeIn 0.2s ease; }
+.panel.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+.card { background:var(--white); border-radius:var(--radius); padding:18px; margin-bottom:12px; box-shadow:var(--shadow); border:1px solid var(--border); }
+.card-title { font-family:'Nunito',sans-serif; font-size:11px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+.hero-num { font-family:'Nunito',sans-serif; font-size:38px; font-weight:900; line-height:1; letter-spacing:-1px; margin:6px 0 4px; }
+.hero-label { font-size:13px; color:var(--muted); font-weight:600; }
+.pill { display:inline-block; padding:4px 10px; border-radius:99px; font-family:'Nunito',sans-serif; font-size:11px; font-weight:800; }
+.pill-red { background:var(--red-mid); color:var(--red); }
+.pill-green { background:var(--green-mid); color:var(--green); }
+.pill-blue { background:var(--blue-mid); color:var(--blue); }
+.pill-orange { background:var(--orange-mid); color:var(--orange); }
+.prog-wrap { margin:14px 0 6px; }
+.prog-labels { display:flex; justify-content:space-between; margin-bottom:8px; }
+.prog-labels span { font-size:13px; font-weight:700; color:var(--muted); }
+.prog-bar { height:12px; background:var(--light); border-radius:99px; overflow:hidden; }
+.prog-fill { height:100%; border-radius:99px; transition:width 0.7s cubic-bezier(0.4,0,0.2,1); }
+.fill-red { background:linear-gradient(90deg,#d63031,#ef4444); }
+.fill-green { background:linear-gradient(90deg,#16a34a,#22c55e); }
+.fill-blue { background:linear-gradient(90deg,#1d4ed8,#3b82f6); }
+.prog-pct { text-align:right; font-size:12px; font-weight:700; margin-top:5px; }
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.stat-box { background:var(--light); border-radius:12px; padding:13px 12px; border:1px solid var(--border); }
+.stat-val { font-family:'Nunito',sans-serif; font-size:20px; font-weight:900; letter-spacing:-0.3px; margin-bottom:3px; }
+.stat-lbl { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.07em; }
+.motivate { border-radius:14px; padding:14px 16px; margin-bottom:12px; display:flex; align-items:flex-start; gap:12px; }
+.motivate-icon { font-size:24px; flex-shrink:0; margin-top:1px; }
+.motivate-text { font-size:14px; font-weight:800; line-height:1.4; }
+.motivate-sub { font-size:12px; font-weight:600; margin-top:2px; opacity:0.8; }
+.motivate.green { background:var(--green-light); color:var(--green); border:1px solid var(--green-mid); }
+.motivate.blue { background:var(--blue-light); color:var(--blue); border:1px solid var(--blue-mid); }
+.motivate.orange { background:var(--orange-light); color:var(--orange); border:1px solid var(--orange-mid); }
+.motivate.red { background:var(--red-light); color:var(--red); border:1px solid var(--red-mid); }
+.payment-scroll { max-height:380px; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.payment-item { display:flex; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); gap:10px; }
+.payment-item:last-child { border-bottom:none; }
+.payment-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.payment-date-col { flex:1; }
+.payment-date-main { font-size:14px; font-weight:700; color:var(--text); }
+.payment-date-sub { font-size:12px; color:var(--muted); font-weight:600; margin-top:2px; }
+.payment-amt { font-family:'Nunito',sans-serif; font-size:15px; font-weight:800; min-width:52px; text-align:right; }
+.payment-badge { font-size:11px; font-weight:800; padding:4px 9px; border-radius:7px; min-width:58px; text-align:center; }
+.next-banner { background:linear-gradient(135deg,#eff6ff,#dbeafe); border:1px solid var(--blue-mid); border-radius:14px; padding:16px 18px; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.next-label { font-size:11px; font-weight:800; color:var(--blue); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:4px; }
+.next-date-text { font-family:'Nunito',sans-serif; font-size:17px; font-weight:900; color:var(--text); line-height:1.2; }
+.next-amt-text { font-family:'Nunito',sans-serif; font-size:30px; font-weight:900; color:var(--blue); }
+.days-chip { color:#fff; border-radius:8px; padding:5px 11px; font-size:12px; font-weight:800; margin-top:6px; display:inline-block; }
+.form-group { margin-bottom:12px; }
+.form-label { display:block; font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:6px; }
+.input-wrap { position:relative; }
+.input-prefix { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:15px; font-weight:700; color:var(--muted); pointer-events:none; }
+input[type=number],input[type=text],input[type=date] { width:100%; background:var(--light); border:2px solid var(--border); border-radius:10px; padding:13px 14px; font-size:16px; font-family:'Nunito',sans-serif; font-weight:700; color:var(--text); outline:none; transition:border-color 0.2s; -webkit-appearance:none; appearance:none; }
+.has-prefix input { padding-left:28px; }
+input:focus { border-color:var(--blue); background:var(--white); }
+.btn { width:100%; padding:15px; border:none; border-radius:12px; font-family:'Nunito',sans-serif; font-size:16px; font-weight:900; cursor:pointer; transition:all 0.18s; margin-top:4px; }
+.btn:active { transform:scale(0.97); }
+.btn-blue { background:var(--blue); color:#fff; }
+.btn-green { background:var(--green); color:#fff; }
+.btn-red { background:var(--red); color:#fff; }
+.result-card { background:var(--light); border-radius:12px; overflow:hidden; margin-top:14px; border:1px solid var(--border); }
+.result-row { display:flex; justify-content:space-between; align-items:center; padding:13px 16px; border-bottom:1px solid var(--border); }
+.result-row:last-child { border-bottom:none; }
+.result-key { font-size:13px; font-weight:700; color:var(--muted); }
+.result-val { font-family:'Nunito',sans-serif; font-size:15px; font-weight:800; color:var(--text); }
+.section-heading { font-family:'Nunito',sans-serif; font-size:17px; font-weight:900; margin-bottom:12px; color:var(--text); }
+.highlight-result { border-radius:14px; padding:18px; margin-top:10px; text-align:center; }
+.highlight-result .big { font-family:'Nunito',sans-serif; font-size:28px; font-weight:900; letter-spacing:-0.5px; }
+.highlight-result .sub { font-size:13px; font-weight:700; margin-top:4px; opacity:0.85; }
+.see-all-btn { width:100%; padding:12px; background:var(--light); border:1px solid var(--border); border-radius:10px; font-family:'Nunito',sans-serif; font-size:13px; font-weight:800; color:var(--blue); cursor:pointer; margin-top:10px; transition:all 0.18s; }
+.feedback-msg { margin-top:10px; font-size:13px; font-weight:800; text-align:center; padding:10px; border-radius:10px; display:none; }
+.feedback-green { background:var(--green-light); color:var(--green); border:1px solid var(--green-mid); }
+.divider { height:1px; background:var(--border); margin:14px 0; }
+.section-note { font-size:13px; color:var(--muted); font-weight:600; margin-bottom:14px; line-height:1.5; }
+.payoff-box { background:linear-gradient(135deg,#f0fdf4,#dcfce7); border:1px solid var(--green-mid); border-radius:14px; padding:16px 18px; text-align:center; margin-top:12px; }
+.payoff-box .lbl { font-size:11px; font-weight:800; color:var(--green); text-transform:uppercase; letter-spacing:0.12em; margin-bottom:6px; }
+.payoff-box .dt { font-family:'Nunito',sans-serif; font-size:20px; font-weight:900; color:var(--text); line-height:1.2; }
+.payoff-box .sub { font-size:12px; color:var(--muted); font-weight:600; margin-top:4px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">💰 My Finance Tracker</div>
+  <div class="header-sub">Car Loan + Savings — Stay on track!</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('overview')">Overview</button>
+  <button class="tab" onclick="switchTab('debt')">Car Loan</button>
+  <button class="tab" onclick="switchTab('savings')">Savings</button>
+  <button class="tab" onclick="switchTab('boost')">What If?</button>
+</div>
+
+<!-- ══════════ OVERVIEW ══════════ -->
+
+<div class="panel active" id="panel-overview">
+
+  <div id="motivate-banner" class="motivate green">
+    <div class="motivate-icon">🔥</div>
+    <div>
+      <div class="motivate-text" id="motivate-text">You're making real progress!</div>
+      <div class="motivate-sub" id="motivate-sub">Every payment moves the needle. Keep going!</div>
+    </div>
+  </div>
+
+  <div class="next-banner">
+    <div>
+      <div class="next-label">📅 Next Car Payment</div>
+      <div class="next-date-text" id="next-date">—</div>
+      <div class="days-chip" id="days-away" style="background:var(--blue)">—</div>
+    </div>
+    <div class="next-amt-text" id="next-amt">—</div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="card-title">Car Loan Remaining</div>
+        <div class="hero-num" style="color:var(--red)" id="ov-outstanding">$20,768</div>
+        <div class="hero-label">of $33,718 original loan</div>
+      </div>
+      <span class="pill pill-red">OWING</span>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-labels">
+        <span>Paid <strong style="color:var(--green)">$12,400</strong></span>
+        <span>Remaining <strong style="color:var(--red)" id="ov-left">$20,768</strong></span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill fill-red" id="ov-debt-bar" style="width:63.2%"></div></div>
+      <div class="prog-pct" style="color:var(--green)" id="ov-debt-pct">36.8% paid off</div>
+    </div>
+    <div class="payoff-box">
+      <div class="lbl">🏁 Estimated Final Payment</div>
+      <div class="dt" id="ov-payoff">—</div>
+      <div class="sub" id="ov-pmts-left-label">— payments remaining</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="card-title">Investments / Savings</div>
+        <div class="hero-num" style="color:var(--green)" id="ov-savings">$15,514</div>
+        <div class="hero-label">current balance</div>
+      </div>
+      <span class="pill pill-green">GROWING</span>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-labels">
+        <span>Saved <strong style="color:var(--green)" id="ov-sav-now">$15,514</strong></span>
+        <span>Goal <strong style="color:var(--blue)" id="ov-sav-goal">$25,000</strong></span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill fill-green" id="ov-sav-bar" style="width:62.1%"></div></div>
+      <div class="prog-pct" style="color:var(--green)" id="ov-sav-pct">62.1% to goal</div>
+    </div>
+    <div class="stats-grid" style="margin-top:12px">
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--orange)" id="ov-to-goal">$9,486</div>
+        <div class="stat-lbl">Still Needed</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--blue);font-size:16px" id="ov-goal-reach">—</div>
+        <div class="stat-lbl">Goal Reached</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════ DEBT ══════════ -->
+
+<div class="panel" id="panel-debt">
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="card-title">Outstanding Balance</div>
+        <div class="hero-num" style="color:var(--red)" id="debt-outstanding">$20,768</div>
+      </div>
+      <span class="pill pill-red" id="debt-pct-pill">36.8% paid</span>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-labels">
+        <span>Paid <strong style="color:var(--green)">$12,400</strong></span>
+        <span>Total <strong>$33,718</strong></span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill fill-red" id="debt-bar" style="width:63.2%"></div></div>
+    </div>
+    <div class="payoff-box">
+      <div class="lbl">🏁 Estimated Final Payment</div>
+      <div class="dt" id="d-payoff-date">—</div>
+      <div class="sub" id="d-pmts-left-label">— payments remaining</div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="section-heading" style="margin:0">Payment Schedule</div>
+      <span class="pill pill-green" id="paid-count-pill">9 paid</span>
+    </div>
+    <div class="payment-scroll" id="payment-list"></div>
+    <button class="see-all-btn" id="toggle-btn" onclick="togglePayments()">Show all payments ↓</button>
+  </div>
+
+  <!-- LOG PAYMENT -->
+
+  <div class="card">
+    <div class="section-heading">Log a Payment</div>
+    <p class="section-note">Made an extra or one-off payment? Log it here and your balance updates instantly.</p>
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input type="date" id="extra-date">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Amount ($)</label>
+      <div class="input-wrap has-prefix">
+        <span class="input-prefix">$</span>
+        <input type="number" id="extra-amount" placeholder="0" inputmode="decimal">
+      </div>
+    </div>
+    <button class="btn btn-red" onclick="addExtraPayment()">✓ Log This Payment</button>
+    <div id="extra-feedback" class="feedback-msg feedback-green"></div>
+  </div>
+
+</div>
+
+<!-- ══════════ SAVINGS ══════════ -->
+
+<div class="panel" id="panel-savings">
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="card-title">Current Savings</div>
+        <div class="hero-num" style="color:var(--green)" id="sav-balance">$15,514</div>
+      </div>
+      <span class="pill pill-green" id="sav-pct-pill">62.1% of goal</span>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-labels">
+        <span>Balance <strong style="color:var(--green)" id="sav-bal-label">$15,514</strong></span>
+        <span>Goal <strong style="color:var(--blue)" id="sav-goal-label">$25,000</strong></span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill fill-green" id="sav-bar" style="width:62.1%"></div></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--orange)" id="sav-to-goal">$9,486</div>
+        <div class="stat-lbl">Still Needed</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color:var(--blue);font-size:15px" id="sav-reach-date">—</div>
+        <div class="stat-lbl">Reach Goal</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORTNIGHTLY PLAN -->
+
+  <div class="card">
+    <div class="section-heading">Fortnightly Savings Plan</div>
+    <div class="motivate blue" style="margin-bottom:12px">
+      <div class="motivate-icon">📈</div>
+      <div>
+        <div class="motivate-text" id="fort-motivate">Saving $450 every fortnight</div>
+        <div class="motivate-sub" id="fort-sub">That's $11,700/year towards your goal!</div>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-row">
+        <span class="result-key">Saving per fortnight</span>
+        <span class="result-val" style="color:var(--green)" id="sav-fort-amt">$450</span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">Equivalent per month</span>
+        <span class="result-val" id="sav-monthly-equiv">~$975 / month</span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">Per year total</span>
+        <span class="result-val" id="sav-yearly">$11,700 / year</span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">Fortnights remaining</span>
+        <span class="result-val" id="sav-fortnights">22 fortnights</span>
+      </div>
+      <div class="result-row">
+        <span class="result-key">🎯 Goal reached by</span>
+        <span class="result-val" style="color:var(--blue);font-weight:900" id="sav-fort-date">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD LUMP SUM -->
+
+  <div class="card">
+    <div class="section-heading">Add a One-Off Deposit</div>
+    <p class="section-note">Got extra cash? Drop it in here — even $50 adds up. Watch your goal date move closer the moment you tap Add!</p>
+    <div class="form-group">
+      <label class="form-label">Amount to Add ($)</label>
+      <div class="input-wrap has-prefix">
+        <span class="input-prefix">$</span>
+        <input type="number" id="sav-add-amount" placeholder="0" inputmode="decimal">
+      </div>
+    </div>
+    <button class="btn btn-green" onclick="addToSavings()">✓ Add to Savings</button>
+    <div id="sav-add-feedback" class="feedback-msg feedback-green"></div>
+  </div>
+
+  <!-- UPDATE SETTINGS -->
+
+  <div class="card">
+    <div class="section-heading">Update My Numbers</div>
+    <div class="form-group">
+      <label class="form-label">Current balance ($)</label>
+      <div class="input-wrap has-prefix">
+        <span class="input-prefix">$</span>
+        <input type="number" id="sav-input-bal" placeholder="15514" inputmode="decimal">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">I save this amount every fortnight ($)</label>
+      <div class="input-wrap has-prefix">
+        <span class="input-prefix">$</span>
+        <input type="number" id="sav-input-fort" placeholder="450" inputmode="decimal">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">My savings goal ($)</label>
+      <div class="input-wrap has-prefix">
+        <span class="input-prefix">$</span>
+        <input type="number" id="sav-input-goal" placeholder="25000" inputmode="decimal">
+      </div>
+    </div>
+    <button class="btn btn-green" onclick="updateSavings()">✓ Save My Numbers</button>
+    <div id="sav-feedback" class="feedback-msg feedback-green"></div>
+  </div>
+
+</div>
+
+<!-- ══════════ WHAT IF? ══════════ -->
+
+<div class="panel" id="panel-boost">
+
+  <div class="motivate orange">
+    <div class="motivate-icon">⚡</div>
+    <div>
+      <div class="motivate-text">Even small amounts make a BIG difference!</div>
+      <div class="motivate-sub">See exactly what an extra $25–$100 a fortnight does to your goal date and debt payoff.</div>
+    </div>
+  </div>
+
+  <!-- SAVINGS SPEED-UP -->
+
+  <div class="card">
+    <div class="section-heading">💰 Savings Speed-Up</div>
+    <p class="section-note">
+      You currently save <strong style="color:var(--text)" id="boost-current-fort">$450</strong> per fortnight.
+      What if you added a little more — or dropped in a one-off amount?
+    </p>
+    <div class="form-group">
+      <label class="form-label">Extra per fortnight (on top of your regular saving)</label>
+      <div class="input-wrap has-prefix">
+        <span class="input-prefix">$</span>
+        <input type="number" id="b-extra-fort" placeholder="50" inputmode="decimal">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">One-off lump sum added today (optional)</label>
+      <div class="input-wrap has-prefix">
+        <span class="input-prefix">$</span>
+        <input type="number" id="b-lump" placeholder="0" inputmode="decimal">
+      </div>
+    </div>
+    <button class="btn btn-blue" onclick="runSavingsBoost()">Show Me The Difference</button>
+    <div id="sav-boost-result" style="display:none">
+      <div class="result-card">
+        <div class="result-row">
+          <span class="result-key">New fortnightly saving</span>
+          <span class="result-val" style="color:var(--green)" id="br-total"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-key">🎯 Reach goal by</span>
+          <span class="result-val" style="color:var(--blue);font-weight:900" id="br-date"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-key">Without change</span>
+          <span class="result-val" style="color:var(--muted)" id="br-current-date"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-key">Time saved</span>
+          <span class="result-val" style="color:var(--orange)" id="br-saved"></span>
+        </div>
+      </div>
+      <div class="highlight-result" style="background:var(--green-light);color:var(--green);border:1px solid var(--green-mid)">
+        <div class="big" id="br-big"></div>
+        <div class="sub" id="br-sub"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- DEBT SMASHER -->
+
+  <div class="card">
+    <div class="section-heading">🚗 Debt Pay-Off Booster</div>
+    <p class="section-note">
+      You owe <strong style="color:var(--red)" id="boost-debt-now">$20,768</strong>.
+      Try adding extra fortnightly payments or a one-off lump sum to see how fast you can clear it.
+    </p>
+    <div class="form-group">
+      <label class="form-label">Regular fortnightly payment ($)</label>
+      <div class="input-wrap has-prefix">
+        <span class="input-prefix">$</span>
+        <input type="number" id="b-regular" placeholder="350" inputmode="decimal">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Extra per fortnight (on top)</label>
+      <div class="input-wrap has-prefix">
+        <span class="input-prefix">$</span>
+        <input type="number" id="b-debt-extra" placeholder="0" inputmode="decimal">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">One-off lump sum today (optional)</label>
+      <div class="input-wrap has-prefix">
+        <span class="input-prefix">$</span>
+        <input type="number" id="b-debt-lump" placeholder="0" inputmode="decimal">
+      </div>
+    </div>
+    <button class="btn btn-red" onclick="runDebtBoost()">Show Me The Difference</button>
+    <div id="debt-boost-result" style="display:none">
+      <div class="result-card">
+        <div class="result-row">
+          <span class="result-key">Balance after lump sum</span>
+          <span class="result-val" style="color:var(--red)" id="dr-balance"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-key">Fortnights to pay off</span>
+          <span class="result-val" style="color:var(--blue)" id="dr-fortnights"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-key">🏁 Paid off by</span>
+          <span class="result-val" style="color:var(--green);font-weight:900" id="dr-date"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-key">Without change</span>
+          <span class="result-val" style="color:var(--muted)" id="dr-current-date"></span>
+        </div>
+        <div class="result-row">
+          <span class="result-key">You'd finish</span>
+          <span class="result-val" style="color:var(--orange)" id="dr-vs"></span>
+        </div>
+      </div>
+      <div class="highlight-result" style="background:var(--red-light);color:var(--red);border:1px solid var(--red-mid)">
+        <div class="big" id="dr-big"></div>
+        <div class="sub" id="dr-sub"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let S = {
+  outstanding: 20768,
+  savings: 15514,
+  savingsGoal: 25000,
+  fortnightSave: 450,
+};
+
+// All dates in 2026 — first 9 marked paid (matching original payment history)
+const payments = [
+  {d:'2026-01-02', amt:400,  paid:true},
+  {d:'2026-01-16', amt:850,  paid:true},
+  {d:'2026-01-30', amt:850,  paid:true},
+  {d:'2026-02-13', amt:350,  paid:true},
+  {d:'2026-02-27', amt:200,  paid:true},
+  {d:'2026-03-13', amt:350,  paid:true},
+  {d:'2026-03-27', amt:350,  paid:true},
+  {d:'2026-04-10', amt:350,  paid:true},
+  {d:'2026-04-24', amt:350,  paid:true},
+  {d:'2026-05-08', amt:350,  paid:false},
+  {d:'2026-05-22', amt:350,  paid:false},
+  {d:'2026-06-05', amt:350,  paid:false},
+  {d:'2026-06-19', amt:350,  paid:false},
+  {d:'2026-07-03', amt:350,  paid:false},
+  {d:'2026-07-17', amt:350,  paid:false},
+  {d:'2026-07-31', amt:350,  paid:false},
+  {d:'2026-08-14', amt:350,  paid:false},
+  {d:'2026-08-28', amt:350,  paid:false},
+  {d:'2026-09-11', amt:350,  paid:false},
+  {d:'2026-09-25', amt:350,  paid:false},
+  {d:'2026-10-09', amt:350,  paid:false},
+  {d:'2026-10-23', amt:350,  paid:false},
+  {d:'2026-11-06', amt:350,  paid:false},
+  {d:'2026-11-20', amt:350,  paid:false},
+  {d:'2026-12-04', amt:350,  paid:false},
+  {d:'2026-12-18', amt:300,  paid:false},
+];
+
+let showAll = false;
+
+const MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MF = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DY = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function fmtDate(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  return DY[d.getDay()] + ' ' + d.getDate() + ' ' + MF[d.getMonth()] + ' ' + d.getFullYear();
+}
+function fmtShort(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  return MF[d.getMonth()] + ' ' + d.getFullYear();
+}
+function daysFrom(iso) {
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((new Date(iso + 'T00:00:00') - now) / 86400000);
+}
+function addFortDate(n) {
+  const d = new Date(); d.setDate(d.getDate() + n * 14); return d;
+}
+function addFortLong(n) {
+  const d = addFortDate(n);
+  return MF[d.getMonth()] + ' ' + d.getFullYear();
+}
+function fmt(n) { return '$' + Math.round(n).toLocaleString(); }
+function $(id)  { return document.getElementById(id); }
+
+function switchTab(name) {
+  ['overview','debt','savings','boost'].forEach((t,i) => {
+    document.querySelectorAll('.tab')[i].classList.toggle('active', t === name);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  $('panel-' + name).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function renderPayments() {
+  const list = $('payment-list');
+  const toShow = showAll ? payments : payments.filter(p => !p.paid).slice(0, 12);
+  list.innerHTML = toShow.map(p => {
+    const days = daysFrom(p.d);
+    const dot   = p.paid ? '#16a34a' : (days < 0 ? '#d63031' : '#1d4ed8');
+    const ac    = p.paid ? 'var(--green)' : (days < 0 ? 'var(--red)' : 'var(--blue)');
+    const bbg   = p.paid ? 'var(--green-mid)' : (days < 0 ? 'var(--red-mid)' : 'var(--blue-mid)');
+    const bc    = p.paid ? 'var(--green)' : (days < 0 ? 'var(--red)' : 'var(--blue)');
+    const bt    = p.paid ? '✓ Paid' : (days < 0 ? 'Overdue' : (days === 0 ? 'Today!' : days + 'd'));
+    const sub   = p.paid ? 'Completed' : (days < 0 ? Math.abs(days) + ' days overdue' : (days === 0 ? 'Due today!' : 'In ' + days + ' days'));
+    return `<div class="payment-item">
+      <div class="payment-dot" style="background:${dot}"></div>
+      <div class="payment-date-col">
+        <div class="payment-date-main">${fmtDate(p.d)}</div>
+        <div class="payment-date-sub">${sub}</div>
+      </div>
+      <div class="payment-amt" style="color:${ac}">$${p.amt}</div>
+      <div class="payment-badge" style="background:${bbg};color:${bc}">${bt}</div>
+    </div>`;
+  }).join('');
+  $('toggle-btn').textContent = showAll ? 'Show upcoming only ↑' : 'Show all payments ↓';
+}
+
+function togglePayments() { showAll = !showAll; renderPayments(); }
+
+function updateAll() {
+  const total   = 33718;
+  const paidAmt = total - S.outstanding;
+  const pctPaid = (paidAmt / total * 100);
+  const pctBar  = 100 - pctPaid;
+
+  $('ov-outstanding').textContent = fmt(S.outstanding);
+  $('ov-left').textContent        = fmt(S.outstanding);
+  $('ov-debt-bar').style.width    = pctBar + '%';
+  $('ov-debt-pct').textContent    = pctPaid.toFixed(1) + '% paid off';
+  $('debt-outstanding').textContent = fmt(S.outstanding);
+  $('debt-bar').style.width       = pctBar + '%';
+  $('debt-pct-pill').textContent  = pctPaid.toFixed(1) + '% paid';
+
+  const upcoming = payments.filter(p => !p.paid);
+  const lastPmt  = upcoming.length ? upcoming[upcoming.length - 1] : payments[payments.length - 1];
+  $('d-pmts-left-label').textContent  = upcoming.length + ' payments remaining';
+  $('ov-pmts-left-label').textContent = upcoming.length + ' payments remaining';
+  $('d-payoff-date').textContent  = fmtDate(lastPmt.d);
+  $('ov-payoff').textContent      = fmtDate(lastPmt.d);
+  $('paid-count-pill').textContent = payments.filter(p => p.paid).length + ' paid';
+
+  const nextPmt = upcoming[0];
+  if (nextPmt) {
+    const days = daysFrom(nextPmt.d);
+    $('next-date').textContent = fmtDate(nextPmt.d);
+    $('next-amt').textContent  = '$' + nextPmt.amt;
+    const chip = $('days-away');
+    if (days === 0)    { chip.textContent = 'Due TODAY!'; chip.style.background = 'var(--red)'; }
+    else if (days < 0) { chip.textContent = Math.abs(days) + ' days overdue'; chip.style.background = 'var(--red)'; }
+    else               { chip.textContent = 'In ' + days + ' days'; chip.style.background = 'var(--blue)'; }
+  }
+
+  const savPct         = (S.savings / S.savingsGoal * 100);
+  const toGoal         = Math.max(0, S.savingsGoal - S.savings);
+  const fortnightsLeft = S.fortnightSave > 0 ? Math.ceil(toGoal / S.fortnightSave) : 999;
+  const reachLong      = addFortLong(fortnightsLeft);
+
+  $('ov-savings').textContent    = fmt(S.savings);
+  $('ov-sav-now').textContent    = fmt(S.savings);
+  $('ov-sav-goal').textContent   = fmt(S.savingsGoal);
+  $('ov-sav-bar').style.width    = Math.min(100, savPct) + '%';
+  $('ov-sav-pct').textContent    = savPct.toFixed(1) + '% to goal';
+  $('ov-to-goal').textContent    = fmt(toGoal);
+  $('ov-goal-reach').textContent = reachLong;
+
+  $('sav-balance').textContent   = fmt(S.savings);
+  $('sav-bar').style.width       = Math.min(100, savPct) + '%';
+  $('sav-pct-pill').textContent  = savPct.toFixed(1) + '% of goal';
+  $('sav-bal-label').textContent = fmt(S.savings);
+  $('sav-goal-label').textContent = fmt(S.savingsGoal);
+  $('sav-to-goal').textContent   = fmt(toGoal);
+  $('sav-reach-date').textContent = reachLong;
+
+  $('sav-fort-amt').textContent      = fmt(S.fortnightSave);
+  $('sav-monthly-equiv').textContent = '~' + fmt(S.fortnightSave * 2.167) + ' / month';
+  $('sav-yearly').textContent        = fmt(S.fortnightSave * 26) + ' / year';
+  $('sav-fortnights').textContent    = fortnightsLeft + ' fortnights (~' + Math.round(fortnightsLeft / 2) + ' months)';
+  $('sav-fort-date').textContent     = reachLong;
+  $('fort-motivate').textContent     = 'Saving ' + fmt(S.fortnightSave) + ' every fortnight';
+  $('fort-sub').textContent          = "That's " + fmt(S.fortnightSave * 26) + '/year towards your goal!';
+
+  let msg, sub, cls;
+  if (pctPaid >= 90)      { msg = '🏁 Almost there!'; sub = 'Just ' + fmt(S.outstanding) + ' to go — final stretch!'; cls = 'green'; }
+  else if (pctPaid >= 60) { msg = '💪 Over halfway done!'; sub = 'You\'ve paid off ' + pctPaid.toFixed(0) + '% of your car loan!'; cls = 'green'; }
+  else                    { msg = '🔥 ' + pctPaid.toFixed(1) + '% done — keep going!'; sub = 'Every payment gets you closer to freedom.'; cls = 'green'; }
+  $('motivate-banner').className = 'motivate ' + cls;
+  $('motivate-text').textContent = msg;
+  $('motivate-sub').textContent  = sub;
+
+  $('boost-current-fort').textContent = fmt(S.fortnightSave);
+  $('boost-debt-now').textContent     = fmt(S.outstanding);
+
+  renderPayments();
+}
+
+function addExtraPayment() {
+  const amt = parseFloat($('extra-amount').value);
+  if (!amt || amt <= 0) { alert('Please enter a valid amount.'); return; }
+  S.outstanding = Math.max(0, S.outstanding - amt);
+  $('extra-amount').value = ''; $('extra-date').value = '';
+  const fb = $('extra-feedback');
+  fb.textContent = '✓ ' + fmt(amt) + ' logged! New balance: ' + fmt(S.outstanding);
+  fb.style.display = 'block';
+  setTimeout(() => fb.style.display = 'none', 4000);
+  updateAll();
+}
+
+function addToSavings() {
+  const amt = parseFloat($('sav-add-amount').value);
+  if (!amt || amt <= 0) { alert('Please enter a valid amount.'); return; }
+  S.savings += amt;
+  $('sav-add-amount').value = '';
+  const fb = $('sav-add-feedback');
+  fb.textContent = '✓ ' + fmt(amt) + ' added! New balance: ' + fmt(S.savings) + ' 🎉';
+  fb.style.display = 'block';
+  setTimeout(() => fb.style.display = 'none', 4000);
+  updateAll();
+}
+
+function updateSavings() {
+  const bal  = parseFloat($('sav-input-bal').value);
+  const fort = parseFloat($('sav-input-fort').value);
+  const goal = parseFloat($('sav-input-goal').value);
+  if (bal  && bal  > 0) S.savings       = bal;
+  if (fort && fort > 0) S.fortnightSave = fort;
+  if (goal && goal > 0) S.savingsGoal   = goal;
+  $('sav-input-bal').value = ''; $('sav-input-fort').value = ''; $('sav-input-goal').value = '';
+  const fb = $('sav-feedback');
+  fb.textContent = '✓ Numbers updated! Looking great.';
+  fb.style.display = 'block';
+  setTimeout(() => fb.style.display = 'none', 3500);
+  updateAll();
+}
+
+function runSavingsBoost() {
+  const extra    = parseFloat($('b-extra-fort').value) || 0;
+  const lump     = parseFloat($('b-lump').value) || 0;
+  const newFort  = S.fortnightSave + extra;
+  const startBal = S.savings + lump;
+  const toGoal   = Math.max(0, S.savingsGoal - startBal);
+  const curForts = S.fortnightSave > 0 ? Math.ceil((S.savingsGoal - S.savings) / S.fortnightSave) : 999;
+  const newForts = newFort > 0 ? Math.ceil(toGoal / newFort) : 999;
+  const saved    = curForts - newForts;
+
+  $('br-total').textContent        = fmt(newFort) + ' per fortnight';
+  $('br-date').textContent         = addFortLong(newForts);
+  $('br-current-date').textContent = addFortLong(curForts);
+  $('br-saved').textContent        = saved > 0 ? saved + ' fortnights (' + Math.round(saved/2) + ' months) earlier!' : 'Same timeline';
+  $('br-big').textContent          = saved > 0 ? Math.round(saved/2) + ' months sooner!' : (lump > 0 ? fmt(lump) + ' added!' : 'Enter an amount above!');
+  $('br-sub').textContent          = saved > 0 ? 'Just ' + fmt(extra) + ' extra per fortnight = goal by ' + addFortLong(newForts) + '!' : (lump > 0 ? 'New effective balance: ' + fmt(startBal) : 'Even $25 extra per fortnight makes a real difference.');
+  $('sav-boost-result').style.display = 'block';
+}
+
+function runDebtBoost() {
+  const regular = parseFloat($('b-regular').value) || 350;
+  const extra   = parseFloat($('b-debt-extra').value) || 0;
+  const lump    = parseFloat($('b-debt-lump').value) || 0;
+  const newBal  = Math.max(0, S.outstanding - lump);
+  const total   = regular + extra;
+  const curForts = Math.ceil(S.outstanding / regular);
+  const newForts = total > 0 ? Math.ceil(newBal / total) : curForts;
+  const saved    = curForts - newForts;
+
+  $('dr-balance').textContent      = fmt(newBal);
+  $('dr-fortnights').textContent   = newForts + ' fortnights (~' + Math.round(newForts/2) + ' months)';
+  $('dr-date').textContent         = addFortLong(newForts);
+  $('dr-current-date').textContent = addFortLong(curForts);
+  $('dr-vs').textContent           = saved > 0 ? saved + ' fortnights (' + Math.round(saved/2) + ' months) earlier!' : 'Same timeline';
+  $('dr-big').textContent          = saved > 0 ? Math.round(saved/2) + ' months sooner debt-free!' : (lump > 0 ? fmt(lump) + ' off your balance!' : 'Add extra amounts above!');
+  $('dr-sub').textContent          = (saved > 0 || lump > 0) ? 'Paid off by ' + addFortLong(newForts) + '. That\'s incredible!' : 'Even $50 extra per fortnight saves months off your loan.';
+  $('debt-boost-result').style.display = 'block';
+}
+
+updateAll();
+</script>
+
+</body>
+</html>
